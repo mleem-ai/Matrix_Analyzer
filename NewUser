@@ -1,0 +1,73 @@
+# matrix_analyzer.py
+# Универсальный анализатор для новичков (без циклов и условий)
+
+# Для базовой работы нужны только встроенные библиотеки, ничего ставить не нужно
+
+def analyze_code(code_lines):
+    data = []
+    operations = []
+    structure = []
+
+    step = 1
+    for line in code_lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue  # пропускаем пустые строки и комментарии
+
+        # Определяем данные (переменные)
+        if "=" in stripped:
+            parts = stripped.split("=")
+            var_name = parts[0].strip()
+            value = "=".join(parts[1:]).strip()
+            # Определяем тип
+            if value.startswith('"') or value.startswith("'"):
+                vtype = "str"
+            elif value.isdigit():
+                vtype = "int"
+            else:
+                vtype = "unknown"
+            data.append({"name": var_name, "value": value, "type": vtype})
+            structure.append(f"{step}. присвоение: {line.strip()}")
+            step += 1
+            continue
+
+        # Определяем операции
+        if "print(" in stripped:
+            operations.append({"kind": "print", "expr": stripped})
+            structure.append(f"{step}. вызов функции: {line.strip()}")
+            step += 1
+            continue
+
+        # Арифметические операции
+        for op in ["+", "-", "*", "/"]:
+            if op in stripped:
+                operations.append({"kind": "arithmetic", "expr": stripped})
+                structure.append(f"{step}. операция: {line.strip()}")
+                step += 1
+                break
+
+    return {"data": data, "operations": operations, "structure": structure}
+
+
+# Пример использования
+if __name__ == "__main__":
+    code_example = [
+        'name = "Misha"',
+        'age = 17',
+        'print(f"Hello, I am {name}")',
+        'print(f"In 10 years, I will be {age + 10}")'
+    ]
+
+    result = analyze_code(code_example)
+
+    print("\n=== ДАННЫЕ ===")
+    for d in result["data"]:
+        print(f"{d['name']} = {d['value']} (тип: {d['type']})")
+
+    print("\n=== ОПЕРАЦИИ ===")
+    for o in result["operations"]:
+        print(f"{o['kind']}: {o['expr']}")
+
+    print("\n=== СТРУКТУРА ===")
+    for s in result["structure"]:
+        print(s)
